@@ -12,6 +12,8 @@
   // Netlify Identity keeps the login in the nf_jwt cookie; the Academy page re-checks it properly.
   const loggedIn = /(?:^|;\s*)nf_jwt=/.test(document.cookie);
   const ACCOUNT = loggedIn ? { label: 'My Academy', href: '/academy/' } : { label: 'Log in', href: '/academy/login' };
+  // Camila's own door: signs in, then opens the Studio (only people on the Studio list can see it).
+  const STUDIO = loggedIn ? '/academy/admin' : '/academy/login?next=studio';
   const MENU = [
     { label: 'Book a call', href: BOOK_URL, book: true },
     { label: ACCOUNT.label, href: ACCOUNT.href, account: true },
@@ -59,7 +61,8 @@
         <a href="#newsletter" data-newsletter>Join Camila's newsletter</a><br>
         <a href="https://www.instagram.com/camilazenu" target="_blank" rel="noopener">Instagram</a> ·
         <a href="https://www.tiktok.com/@camilazenu" target="_blank" rel="noopener">TikTok</a> ·
-        <a href="mailto:camila@camilazenu.com">Email</a>
+        <a href="mailto:camila@camilazenu.com">Email</a><br>
+        <a href="${STUDIO}">Studio log in</a>
       </div>
     </aside>`;
   document.body.appendChild(drawer);

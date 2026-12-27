@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <title>Admin · Creator Academy</title>
+  <title>Studio · Camila Zenu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
@@ -25,7 +25,7 @@
   </nav>
   <main class="ac-wrap">
     <div class="ac-head">
-      <h1>Camila’s <em>tools</em></h1>
+      <h1>Camila’s <em>Studio</em></h1>
       <div class="who"><a href="/academy/">Back to the Academy</a></div>
     </div>
     <div id="msg" class="notice" hidden></div>
@@ -145,7 +145,11 @@
     async function render() {
       let d;
       try { d = await api('/api/academy/admin', { action: 'load' }); }
-      catch (e) { app.innerHTML = ''; return fail(e.status === 403 ? new Error('This page is for Academy admins.') : e); }
+      catch (e) {
+        if (e.status === 401) return location.replace('/academy/login?next=studio');
+        app.innerHTML = '';
+        return fail(e.status === 403 ? new Error('You’re logged in, but this email isn’t on the Studio list yet.') : e);
+      }
       D = d;
       const s = d.settings;
       const active = d.roster.filter((r) => r.member).length;

@@ -57,7 +57,7 @@
 
     function header(me) {
       const who = document.getElementById('who');
-      who.innerHTML = `${esc(me.name || me.email)} · ${me.admin ? '<a href="/academy/admin">Camila’s tools</a> · ' : ''}<button type="button" id="out">Log out</button>`;
+      who.innerHTML = `${esc(me.name || me.email)} · ${me.admin ? '<a href="/academy/admin">Studio</a> · ' : ''}<button type="button" id="out">Log out</button>`;
       document.getElementById('out').onclick = async () => { await logout().catch(() => {}); location.href = '/creator-academy'; };
     }
 
