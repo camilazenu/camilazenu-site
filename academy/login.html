@@ -74,7 +74,7 @@
     const params = new URLSearchParams(location.search);
     const next = params.get('next') || '';
     const msg = document.getElementById('msg');
-    const goIn = () => { location.href = '/academy/' + (next ? `?next=${encodeURIComponent(next)}` : ''); };
+    const goIn = () => { location.href = next === 'studio' ? '/academy/admin' : '/academy/' + (next ? `?next=${encodeURIComponent(next)}` : ''); };
 
     function show(mode) {
       document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== mode));
@@ -100,6 +100,7 @@
       else if (await getUser()) { goIn(); }
       else if (params.get('mode') === 'signup') { show('signup'); }
       if (next === 'founders' && !cb) notice(msg, 'Create a free account (or log in) to save your spot on the Founders Call.', 'info');
+      else if (next === 'studio' && !cb) notice(msg, 'Log in to open the Studio.', 'info');
       else if (next.startsWith('checkout') && !cb) notice(msg, 'Log in or create an account, then you’ll go straight to checkout.', 'info');
     } catch (e) { notice(msg, friendly(e), 'error'); }
 

@@ -166,6 +166,10 @@ export const DEFAULT_LIBRARIES: Library[] = ["1.0", "2.0", "3.0", "4.0"].map((v,
   id: `cc${i + 1}`, name: `Creator Consciousness ${v}`, short: `CC ${v}`,
 }))
 
+/** The round being sold on /creator-consciousness. Change this when enrollment opens for the next one,
+ *  so adding a new library early never sends today's buyers to it. */
+export const ENROLLING_LIBRARY = "cc4"
+
 export const getLibraries = async (context: Context) =>
   ((await store(context).get("content/libraries", { type: "json" })) as Library[] | null) ?? DEFAULT_LIBRARIES
 export const saveLibraries = (context: Context, l: Library[]) => store(context).setJSON("content/libraries", l)
@@ -176,7 +180,7 @@ export const ALUMNI_ACADEMY_UNTIL = "2026-12-31"
 // ── Leads board sync (Monday, via Zapier) ────────────────────────
 
 /** Tells the Leads board what this email can access now. Production only, so test data never reaches Monday. */
-export async function notifyAccess(context: Context, email: string, event: string, name?: string) {
+export async function notifyAccess(context: Context, email: string, event: string, name?: string, phone?: string) {
   const hook = Netlify.env.get("ZAPIER_ACCESS_HOOK")
   if (!hook || !isProduction(context) || !email) return
   try {
@@ -190,17 +194,18 @@ export async function notifyAccess(context: Context, email: string, event: strin
       : rec?.status === "past_due" ? "Past due"
       : rec?.status === "canceled" ? "Canceled"
       : rec ? "Account only" : "Invited"
-    await fetch(hook, {
+    const res = await fetch(hook, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        email: e, name: name ?? rec?.name ?? "", event, academy,
+        email: e, name: name || rec?.name || "", phone: phone ?? "", event, academy,
         plan: access.paid ? rec?.plan ?? "" : "",
         academyUntil: access.paid ? (rec?.periodEnd ? new Date(rec.periodEnd * 1000).toISOString().slice(0, 10) : "") : access.comp?.until ?? "",
         rounds: libs.filter((l) => access.libraries.includes(l.id)).map((l) => l.short),
         hasAccount: !!rec,
       }),
     })
+    if (!res.ok) console.error("notifyAccess was refused", res.status, event)
   } catch (err) {
     console.error("notifyAccess failed", email, err)
   }

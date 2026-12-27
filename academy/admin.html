@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <title>Admin · Creator Academy</title>
+  <title>Studio · Camila Zenu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
@@ -25,7 +25,7 @@
   </nav>
   <main class="ac-wrap">
     <div class="ac-head">
-      <h1>Camila’s <em>tools</em></h1>
+      <h1>Camila’s <em>Studio</em></h1>
       <div class="who"><a href="/academy/">Back to the Academy</a></div>
     </div>
     <div id="msg" class="notice" hidden></div>
@@ -39,6 +39,7 @@
   <script src="/assets/menu.js"></script>
   <script type="module">
     import { api, esc, fmtDate, notice, busy } from '/assets/academy-client.js';
+    import { drawIncome } from '/assets/academy-income.js';
     import { Upload } from '/assets/vendor/tus.js';
 
     const app = document.getElementById('app');
@@ -93,16 +94,74 @@
       })));
     }
 
+    // Sales come straight from Stripe, on their own, so a slow answer never holds up the rest of the page.
+    const money = (cents, cur) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: (cur || 'usd').toUpperCase() });
+    const pt = (sec, opts) => new Date(sec * 1000).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', ...opts });
+    const monthKey = (sec) => pt(sec, { year: 'numeric', month: 'numeric' });
+    const saleStatus = (s) => s.status === 'paid' ? '<span class="pill on">Paid</span>'
+      : s.status === 'failed' ? `<span class="pill off">Didn’t go through</span>${s.why ? `<br><span class="fine">${esc(s.why)}</span>` : ''}`
+      : s.status === 'refunded' ? '<span class="pill">Refunded</span>'
+      : `<span class="pill">${esc(money(s.refunded, s.currency))} refunded</span>`;
+    const saleAccess = (s) => {
+      if (s.offer !== 'creator-consciousness' || s.status === 'failed') return '';
+      const lib = D.libraries.find((l) => l.id === D.enrolling);
+      const r = D.roster.find((x) => x.email === s.email);
+      if (!lib) return '';
+      if (!r?.libraries.includes(lib.id)) return s.status === 'refunded' ? '' : `<span class="pill off">Not in ${esc(lib.short)}</span>`;
+      return `<span class="pill on">In ${esc(lib.short)}</span><br><span class="fine">${r.hasAccount ? 'Has a login' : 'No login yet'}</span>`;
+    };
+    async function loadIncome() {
+      const box = document.getElementById('income');
+      try { drawIncome(box, (await api('/api/academy/admin', { action: 'income' })).books); }
+      catch (e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+    }
+    async function drawSales() {
+      const box = document.getElementById('sales');
+      try {
+        const { sales, more } = await api('/api/academy/admin', { action: 'sales' });
+        if (!sales.length) { box.innerHTML = '<p class="muted">No sales yet. They show up here as soon as someone pays.</p>'; return; }
+        const kept = (list) => {
+          const by = {};
+          list.filter((s) => s.status !== 'failed').forEach((s) => (by[s.currency] = (by[s.currency] || 0) + s.amount - s.refunded));
+          return Object.entries(by).map(([c, n]) => money(n, c)).join(' + ') || money(0);
+        };
+        const now = monthKey(Date.now() / 1000);
+        box.innerHTML = `
+          <p><strong>${esc(kept(sales.filter((s) => monthKey(s.at) === now)))}</strong> this month · <strong>${esc(kept(sales))}</strong> ${more ? `across the latest ${sales.length} payments` : 'in all'}<br><span class="fine">Live from Stripe, after refunds and before fees. Times are Pacific. These join your income above once they’re in your books, so don’t add the two together.</span></p>
+          <div class="ac-scroll"><table class="ac-table">
+            <thead><tr><th>When</th><th>Who</th><th>What</th><th>Amount</th><th>Payment</th><th>Library</th></tr></thead>
+            <tbody>${sales.map((s) => `<tr>
+              <td class="when">${esc(pt(s.at, { month: 'short', day: 'numeric', year: 'numeric' }))}<br><span class="fine">${esc(pt(s.at, { hour: 'numeric', minute: '2-digit' }))}</span></td>
+              <td><strong>${esc(s.name || s.email.split('@')[0] || 'No name given')}</strong><br><span class="fine">${esc(s.email)}</span></td>
+              <td>${esc(s.what)}</td>
+              <td>${esc(money(s.amount, s.currency))}</td>
+              <td>${saleStatus(s)}</td>
+              <td>${saleAccess(s)}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>`;
+      } catch (e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+    }
+
     async function render() {
       let d;
       try { d = await api('/api/academy/admin', { action: 'load' }); }
-      catch (e) { app.innerHTML = ''; return fail(e.status === 403 ? new Error('This page is for Academy admins.') : e); }
+      catch (e) {
+        if (e.status === 401) return location.replace('/academy/login?next=studio');
+        app.innerHTML = '';
+        return fail(e.status === 403 ? new Error('You’re logged in, but this email isn’t on the Studio list yet.') : e);
+      }
       D = d;
       const s = d.settings;
       const active = d.roster.filter((r) => r.member).length;
 
       app.innerHTML = `
       <div class="ac-section">
+        <h2>Income</h2>
+        <div class="card" id="income"><p class="loading">Adding it up…</p></div>
+
+        <h2>Website sales</h2>
+        <div class="card" id="sales"><p class="loading">Asking Stripe…</p></div>
+
         <h2>Weekly call</h2>
         <form class="card ac-form" id="settings">
           <div class="row">
@@ -216,6 +275,8 @@
         try { await api('/api/academy/admin', { action: 'addPost', ...Object.fromEntries(f) }); ok(`Published to ${audienceName(f.get('audience'))}.`); await render(); } catch (e) { fail(e); }
       });
       drawRows();
+      loadIncome();
+      drawSales();
       document.getElementById('q').oninput = (e) => { q = e.target.value; drawRows(); };
       document.getElementById('f').onchange = (e) => { f = e.target.value; drawRows(); };
       form('bulk', async (fd, el) => {

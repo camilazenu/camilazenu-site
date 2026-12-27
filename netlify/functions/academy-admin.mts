@@ -3,8 +3,10 @@ import type { Context } from "@netlify/functions"
 import {
   cloudflare, currentUser, fail, getPosts, getReplays, getSettings, isAdmin, json, newId,
   removeComp, saveReplays, savePosts, saveSettings, setComp, store, accessFor, removeAlumni, type MemberRecord, type Settings,
-  getLibraries, saveLibraries, setLibraryAccess, notifyAccess, getComp, ALUMNI_ACADEMY_UNTIL, type Alumni, type Comp,
+  getLibraries, saveLibraries, setLibraryAccess, notifyAccess, getComp, stripe, ENROLLING_LIBRARY, ALUMNI_ACADEMY_UNTIL, type Alumni, type Comp,
 } from "../lib/academy.mts"
+import { getBooks } from "../lib/books.mts"
+import { getSales } from "../lib/sales.mts"
 
 const str = (v: unknown, max = 2000) => String(v ?? "").trim().slice(0, max)
 const isEmail = (e: string) => /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(e)
@@ -49,8 +51,24 @@ export default async (req: Request, context: Context) => {
       )
       return json({
         settings: await getSettings(context), replays: await getReplays(context), posts: await getPosts(context),
-        roster, libraries: await getLibraries(context), alumniUntil: ALUMNI_ACADEMY_UNTIL,
+        roster, libraries: await getLibraries(context), enrolling: ENROLLING_LIBRARY, alumniUntil: ALUMNI_ACADEMY_UNTIL,
       })
+    }
+
+    case "income":
+      return json({ books: await getBooks(context) })
+
+    case "sales": {
+      // Who bought what and when, read live from Stripe.
+      try {
+        return json(await getSales(stripe()))
+      } catch (err) {
+        const e = err as { type?: string; code?: string; message?: string }
+        console.error("Sales list failed", e?.type, e?.code, e?.message)
+        return fail(e?.type === "StripePermissionError"
+          ? "The site's Stripe key isn't allowed to read sales yet. Ask Woody to turn that on."
+          : "Stripe didn't answer. Refresh the page to try again.", 502)
+      }
     }
 
     case "setLibrary": {
