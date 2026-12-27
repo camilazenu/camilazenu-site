@@ -2,11 +2,11 @@
   "_howto": "Add an event by copying one block. Dates are YYYY-MM-DD. An event disappears from the site automatically the day after its end date. 'external': true opens the link in a new tab.",
   "events": [
     {
-      "title": "Creator Consciousness · Fall Cohort",
-      "start": "2026-10-28",
-      "end": "2026-11-25",
-      "when": "Wednesdays, Oct 28 – Nov 25 · live on Zoom",
-      "description": "The 30-day initiation from consumer to creator is in session. Join the list to hear first when the next cohort opens.",
+      "title": "Creator Consciousness 4.0",
+      "start": "2027-02-24",
+      "end": "2027-02-24",
+      "when": "Begins Wednesday, February 24, 2027 · live on Zoom",
+      "description": "The 30-day initiation from consumer to creator. Enrollment is open, with early bird pricing through January 15.",
       "button": "See the program",
       "href": "/creator-consciousness"
     },

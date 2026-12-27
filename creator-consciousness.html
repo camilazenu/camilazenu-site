@@ -975,8 +975,9 @@
 
     /* Long Book a Call label: drop the wordmark on phones so it fits */
     @media (max-width: 640px) { .nav-logo { display: none; } }
-    /* Waitlist: enrollment is closed while the cohort runs. Remove this rule to bring the price cards and checkout buttons back. */
-    .pricing-grid { display: none; }
+    .pricing-grid { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); max-width: 860px; }
+    .price-card .btn-primary { margin-top: auto; }
+    #pricing .early-bird-banner { margin: 0 0 2rem; max-width: 860px; text-align: left; }
     #pricing .secure-note { text-align: left; }
   </style>
   <link rel="stylesheet" href="/assets/menu.css" />
@@ -1008,15 +1009,15 @@
     </h1>
     <p class="hero-sub">A 30-Day Initiation, From Consumer to Creator</p>
     <div class="hero-badges">
-      <span>Current cohort in session</span>
-      <span>Waitlist open</span>
+      <span>Creator Consciousness 4.0</span>
+      <span>Begins Wednesday, February 24, 2027</span>
       <span>Live Group Coaching</span>
     </div>
     <div class="hero-actions">
-      <a href="https://forms.monday.com/forms/52b9b20dbcde014325a84c0507324842?r=use1" target="_blank" rel="noopener" class="btn-primary">Join the Waitlist</a>
+      <a href="#pricing" class="btn-primary">Save My Seat</a>
       <a href="#video" class="btn-outline">Watch the Video</a>
     </div>
-    <p class="hero-note">30 days &middot; Live calls &middot; Private community &middot; Lifetime replays</p>
+    <p class="hero-note">Early bird enrollment is open through January 15 &middot; 30 days &middot; Live calls &middot; Private community &middot; Lifetime replays</p>
   </section>
 
   <!-- ── Message from Camila ──────────────────────────────────────── -->
@@ -1312,28 +1313,28 @@
   <!-- ── Pricing ──────────────────────────────────────────────────── -->
   <section id="pricing">
     <div class="section-wide">
-      <div class="section-label reveal">Waitlist</div>
-      <h2 class="section-title reveal reveal-delay-1">The Current Cohort Is in Session</h2>
-      <p class="section-subtitle reveal reveal-delay-2">Join the waitlist and you'll be the first to hear when the next one opens.</p>
-      <a href="https://forms.monday.com/forms/52b9b20dbcde014325a84c0507324842?r=use1" target="_blank" rel="noopener" class="btn-primary reveal reveal-delay-3">Join the Waitlist</a>
+      <div class="section-label reveal">Early Bird Enrollment</div>
+      <h2 class="section-title reveal reveal-delay-1">Join Creator Consciousness 4.0</h2>
+      <p class="section-subtitle reveal reveal-delay-2">We begin Wednesday, February 24, 2027.</p>
+      <div class="early-bird-banner reveal reveal-delay-3">Early bird pricing is available <strong>through January 15, 2027</strong>.</div>
 
       <div class="pricing-grid">
         <!-- Option 1: Paid in Full ($888) -->
         <div class="price-card featured reveal reveal-delay-1">
-          <div class="price-label">Paid in Full</div>
+          <div class="price-label">Early Bird &middot; Paid in Full</div>
           <div class="price-amount">$888</div>
-          <div class="price-note">One-time payment for Creator Consciousness 2.0</div>
+          <div class="price-note">One-time early bird payment for Creator Consciousness 4.0</div>
           <a href="#pricing" data-cc="full" class="btn-primary">Save My Seat &middot; $888</a>
-          <div class="price-fine">Program begins October 28, 2026</div>
+          <div class="price-fine">Program begins February 24, 2027</div>
         </div>
         <!-- Option 2: Payment Plan (2 x $500 = $1000) -->
         <div class="price-card reveal reveal-delay-2">
           <div class="price-label">Payment Plan</div>
           <div class="price-amount">$500 <span class="price-amount-sub">today</span></div>
           <div class="price-strike">2 payments of $500 &middot; Total $1,000</div>
-          <div class="price-note">$500 today. The second $500 is charged automatically one month later, then the plan ends.</div>
+          <div class="price-note">$500 today for Creator Consciousness 4.0. The second $500 is charged automatically one month later, then the plan ends.</div>
           <a href="#pricing" data-cc="installment" class="btn-primary">Save My Seat &middot; $500 today</a>
-          <div class="price-fine">Program begins October 28, 2026</div>
+          <div class="price-fine">Program begins February 24, 2027</div>
         </div>
       </div>
 
@@ -1353,8 +1354,8 @@
       <p class="final-quote reveal">&ldquo;Your story is not a mistake.<br>It is the portal.&rdquo;</p>
       <p class="final-attribution reveal reveal-delay-1">Camila Zenu</p>
       <p class="final-body reveal reveal-delay-2">The world is waiting for your voice. Not the polished, perfect, fully-figured-out version. The real one. The one that trembles and shines and sounds exactly like you.</p>
-      <p class="final-sub reveal reveal-delay-3">The current cohort is in session &middot; Be first to hear about the next one</p>
-      <a href="https://forms.monday.com/forms/52b9b20dbcde014325a84c0507324842?r=use1" target="_blank" rel="noopener" class="btn-primary reveal reveal-delay-4" style="font-size:.95rem;padding:1rem 2.5rem;">Join the Waitlist</a>
+      <p class="final-sub reveal reveal-delay-3">Creator Consciousness 4.0 begins February 24, 2027 &middot; Early bird through January 15</p>
+      <a href="#pricing" class="btn-primary reveal reveal-delay-4" style="font-size:.95rem;padding:1rem 2.5rem;">Save My Seat</a>
       <p class="final-cta-note reveal">Questions welcome &middot; You belong here</p>
     </div>
   </section>
