@@ -1381,7 +1381,11 @@
       const msg = document.getElementById('cc-msg');
       const say = (t) => { msg.textContent = t; msg.hidden = !t; };
       if (new URLSearchParams(location.search).get('enrolled')) {
-        say('You\u2019re in \u2726 Check your email for your receipt. Camila will be in touch with everything you need.');
+        say('You\u2019re in. Your receipt is on its way by email. Next, create your login with the same email you just paid with, and your Creator Consciousness library will be waiting: ');
+        const link = document.createElement('a');
+        link.href = '/academy/login?mode=signup';
+        link.textContent = 'Create my login';
+        msg.append(link);
         document.getElementById('pricing').scrollIntoView();
       }
       document.querySelectorAll('[data-cc]').forEach((a) => a.addEventListener('click', async (e) => {

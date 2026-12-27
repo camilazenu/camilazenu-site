@@ -107,3 +107,18 @@ select.mini { margin-top: .25rem; padding: .2rem .35rem; font: inherit; font-siz
 .switch input:checked + span::after { transform: translateX(16px); }
 .switch input:focus-visible + span { outline: 2px solid var(--saffron, #b07a4f); outline-offset: 2px; }
 .switch input:disabled + span { opacity: .5; }
+
+/* Income and sales, on Camila's tools page */
+.ac-section > * { min-width: 0; }
+.ac-scroll { overflow-x: auto; }
+.ac-table .when { white-space: nowrap; }
+.ac-table .num, .ac-months .num { text-align: right; font-variant-numeric: tabular-nums; }
+.card .ac-total { font-family: var(--font-display); font-size: clamp(2.4rem, 8vw, 3.4rem); line-height: 1.1; color: var(--forest); }
+#income h3 { margin-top: 1.4rem; }
+.ac-periods { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ac-periods button { font: 500 .85rem var(--font-body); color: var(--forest); background: none; border: 1px solid var(--line); border-radius: 2px; padding: .6rem .9rem; min-height: 44px; cursor: pointer; }
+.ac-periods button[aria-pressed="true"] { background: var(--brown); border-color: var(--brown); color: var(--paper); }
+.ac-months { display: grid; gap: .45rem; font-family: var(--font-body); font-size: .85rem; }
+.ac-months > div { display: grid; grid-template-columns: 3.6rem 1fr 6.4rem; gap: .7rem; align-items: center; }
+.ac-months i { height: .7rem; background: var(--stone); }
+.ac-months b { display: block; height: 100%; background: var(--brown); }

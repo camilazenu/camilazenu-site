@@ -27,11 +27,11 @@ export default async (req: Request, context: Context) => {
           // Enrolling unlocks the CC video library for the email they paid with.
           const email = session.customer_details?.email ?? session.customer_email
           if (email) {
-            // New Creator Consciousness enrollments join the newest round's library.
+            // Checkout names the round being sold; older sessions without one join the newest round.
             const libs = await getLibraries(context)
-            const lib = session.metadata?.library || libs[libs.length - 1]?.id
+            const lib = libs.find((l) => l.id === session.metadata?.library)?.id ?? libs[libs.length - 1]?.id
             if (lib) await setLibraryAccess(context, email, lib, true, "stripe")
-            await notifyAccess(context, email, "cc-enrolled")
+            await notifyAccess(context, email, "cc-enrolled", session.customer_details?.name ?? "", session.customer_details?.phone ?? "")
           }
         }
         if (session.metadata?.offer === "creator-consciousness" && session.metadata?.plan === "installment" && subId) {

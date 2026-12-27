@@ -1,6 +1,6 @@
 // POST /api/cc/checkout {plan: "full"|"installment"} — Creator Consciousness enrollment via Stripe Checkout.
 import type { Context } from "@netlify/functions"
-import { fail, json, stripe } from "../lib/academy.mts"
+import { ENROLLING_LIBRARY, fail, json, stripe } from "../lib/academy.mts"
 
 const LOOKUP = { full: "cc_full", installment: "cc_installment" } as const
 
@@ -13,7 +13,7 @@ const handler = async (req: Request, context: Context) => {
   if (!price) return fail("Enrollment isn't available right now.", 500)
 
   const origin = new URL(req.url).origin
-  const metadata = { offer: "creator-consciousness", plan }
+  const metadata = { offer: "creator-consciousness", plan, library: ENROLLING_LIBRARY }
   const common = {
     line_items: [{ price: price.id, quantity: 1 }],
     allow_promotion_codes: true,
@@ -31,7 +31,12 @@ const handler = async (req: Request, context: Context) => {
           invoice_creation: { enabled: true, invoice_data: { metadata } },
           payment_intent_data: { metadata },
         })
-      : await s.checkout.sessions.create({ ...common, mode: "subscription", subscription_data: { metadata } })
+      : await s.checkout.sessions.create({
+          ...common,
+          mode: "subscription",
+          subscription_data: { metadata },
+          custom_text: { submit: { message: "Two payments: one today and one a month from today. Then it ends by itself." } },
+        })
   return json({ url: session.url })
 }
 
