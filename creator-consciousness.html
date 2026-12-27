@@ -975,10 +975,9 @@
 
     /* Long Book a Call label: drop the wordmark on phones so it fits */
     @media (max-width: 640px) { .nav-logo { display: none; } }
-    /* Early bird, Creator Consciousness 4.0: only the $888 card shows. Remove the first rule to bring the payment plan card back. */
-    .pricing-grid .price-card:not(.featured) { display: none; }
-    .pricing-grid { grid-template-columns: minmax(0, 460px); justify-content: start; }
-    #pricing .early-bird-banner { margin: 0 0 2rem; max-width: 460px; text-align: left; }
+    .pricing-grid { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); max-width: 860px; }
+    .price-card .btn-primary { margin-top: auto; }
+    #pricing .early-bird-banner { margin: 0 0 2rem; max-width: 860px; text-align: left; }
     #pricing .secure-note { text-align: left; }
   </style>
   <link rel="stylesheet" href="/assets/menu.css" />
@@ -1333,7 +1332,7 @@
           <div class="price-label">Payment Plan</div>
           <div class="price-amount">$500 <span class="price-amount-sub">today</span></div>
           <div class="price-strike">2 payments of $500 &middot; Total $1,000</div>
-          <div class="price-note">$500 today. The second $500 is charged automatically one month later, then the plan ends.</div>
+          <div class="price-note">$500 today for Creator Consciousness 4.0. The second $500 is charged automatically one month later, then the plan ends.</div>
           <a href="#pricing" data-cc="installment" class="btn-primary">Save My Seat &middot; $500 today</a>
           <div class="price-fine">Program begins February 24, 2027</div>
         </div>
