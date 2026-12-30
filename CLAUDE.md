@@ -29,12 +29,16 @@ Plain static site: HTML pages at the root, shared styles in `assets/`, Netlify F
 3. Open a pull request into `main`.
 4. Two things appear on the pull request within a minute or two:
    - a **preview link** from Netlify, showing the site with the change
-   - the **Plumbing check**, which turns green or red
+   - the **Plumbing check** label, which turns green or yellow
 5. Show Camila the preview.
 
 **Green ("Painting only"):** when Camila says yes, merge it. The live site updates in about a minute. Check the live page afterward.
 
-**Red ("Plumbing change"):** don't merge it. Send it to Woody in Slack as a "Plumbing request for Woody" with the pull request link and one line on what Camila wants. Woody reviews and merges it.
+**Yellow ("Waiting for Woody"):** don't merge it. It isn't an error and it won't turn green by itself. Send it to Woody in Slack as a "Plumbing request for Woody" with the pull request link and one line on what Camila wants. Woody reviews and merges it.
+
+**Red, or no Plumbing check label at all:** the check itself broke. Don't merge it. Tell Woody.
+
+Only the label named "Plumbing check" decides who merges. "Read the change" passing only means the check ran.
 
 If one request mixes painting and plumbing, split it: publish the painting now and send the plumbing to Woody.
 
@@ -42,7 +46,7 @@ If one request mixes painting and plumbing, split it: publish the painting now a
 
 - Never push straight to `main`.
 - Never edit the Plumbing check, this guide, or anything in `.github/`.
-- Never reword a red change to get it past the check. If the check looks wrong, tell Woody.
+- Never reword a yellow change to get it past the check. If the check looks wrong, tell Woody.
 - If no preview link appears, stop and tell Woody. Don't merge without Camila seeing the preview.
 - Never put API keys, passwords, Zoom links, member recordings, or private links in this repo. It is public.
 

@@ -1,4 +1,10 @@
-name: Plumbing check
+name: Read the change
+
+# Reads each pull request and posts one label on it, called "Plumbing check":
+#   green   "Painting only"      Camila can merge it when she says yes
+#   yellow  "Waiting for Woody"  it touches plumbing, so Woody merges it
+#   red     the check itself broke, so nobody merges until Woody looks
+# A plumbing change is not an error, so this run passes either way.
 
 on:
   pull_request:
@@ -6,10 +12,11 @@ on:
 
 permissions:
   contents: read
+  statuses: write
 
 jobs:
-  plumbing-check:
-    name: Plumbing check
+  read-the-change:
+    name: Read the change
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +26,24 @@ jobs:
         with:
           node-version: 20
       - name: Painting or plumbing?
+        id: read
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node .github/plumbing-check.mjs
+      - name: Post the label
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERDICT: ${{ steps.read.outputs.verdict }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          case "$VERDICT" in
+            painting) state=success; words="Painting only: Camila can merge this" ;;
+            plumbing) state=pending; words="Waiting for Woody: this change touches plumbing" ;;
+            *)        state=error;   words="The check broke. Don't merge; tell Woody" ;;
+          esac
+          gh api "repos/$REPO/statuses/$HEAD_SHA" --silent \
+            -f state="$state" -f context="Plumbing check" -f description="$words" -f target_url="$RUN_URL"
