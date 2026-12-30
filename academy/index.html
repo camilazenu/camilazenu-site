@@ -73,6 +73,7 @@
         status = `<div class="notice notice-warn">Your last payment didn’t go through, so your access is paused. <button class="linkish" data-portal>Update your card</button> and you’re right back in.</div>`;
       else if (me.status === 'canceled')
         status = `<div class="notice notice-info">Your membership has ended. We’d love to have you back whenever you’re ready.</div>`;
+      if (me.upcoming) status += `<div class="notice notice-info">Creator Academy is included with ${esc(me.upcoming.name)}, from ${esc(fmtDate(me.upcoming.from))} through ${esc(fmtDate(me.upcoming.until))}. You don’t need to buy it for those dates.${me.open ? ' Join now only if you’d like to start sooner.' : ''}</div>`;
 
       const join = me.open
         ? `<div class="price-row">
@@ -211,7 +212,7 @@
 
     function renderAccount(me) {
       const plan = me.plan === 'yearly' ? '$880 / year' : me.plan === 'monthly' ? '$88 / month' : '—';
-      const statusText = { trialing: 'Active', active: 'Active', past_due: 'Payment issue', canceled: 'Canceled', none: me.comp ? 'Complimentary' : '—' }[me.status] || me.status;
+      const statusText = { trialing: 'Active', active: 'Active', past_due: 'Payment issue', canceled: 'Canceled', none: me.comp ? 'Complimentary' : me.round ? 'Included with your round' : '—' }[me.status] || me.status;
       document.getElementById('tab-account').innerHTML = `
         <div class="card"><div class="kicker">Your membership</div>
           <dl class="kv">
@@ -220,10 +221,11 @@
             ${me.libraries?.length ? `<dt>Your libraries</dt><dd>${me.libraries.map(esc).join(', ')}</dd>` : ''}
             ${me.paid && me.periodEnd ? `<dt>${me.cancelAtPeriodEnd ? 'Access until' : 'Renews'}</dt><dd>${esc(fmtDate(me.periodEnd))}</dd>` : ''}
             ${me.comp ? `<dt>Included access</dt><dd>Through ${esc(fmtDate(me.comp.until))}</dd>` : ''}
+            ${me.round ? `<dt>Round access</dt><dd>Through ${esc(fmtDate(me.round.until))}</dd>` : ''}
             <dt>Email</dt><dd>${esc(me.email)}</dd>
           </dl>
           <div class="actions">${me.hasBilling ? '<button class="btn-outline" data-portal>Manage billing, plan or cancel</button>' : ''}</div>
-          ${me.comp && !me.paid ? '<p class="fine">Your access is included for now. Choose a plan any time before it ends to keep your spot.</p>' : ''}
+          ${(me.comp || me.round) && !me.paid ? '<p class="fine">Your access is included for now. Choose a plan any time before it ends to keep your spot.</p>' : ''}
         </div>`;
       app.querySelectorAll('#tab-account [data-portal]').forEach((b) => (b.onclick = () => busy(b, openPortal)));
     }
