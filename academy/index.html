@@ -66,8 +66,7 @@
     }
 
     // ── Not a member yet ──────────────────────────────────────────
-    function renderJoin(me, content, target = app) {
-      const opens = fmtDate(me.opensAt, { weekday: 'long', month: 'long', day: 'numeric' });
+    function renderJoin(me, target = app) {
       let status = '';
       if (me.status === 'past_due' || me.status === 'unpaid')
         status = `<div class="notice notice-warn">Your last payment didn’t go through, so your access is paused. <button class="linkish" data-portal>Update your card</button> and you’re right back in.</div>`;
@@ -86,21 +85,12 @@
                <div class="actions"><button class="btn-outline" data-plan="yearly">Join yearly</button></div></div>
            </div>
            <p class="fine">Have a code? Enter it at checkout.</p>`
-        : `<div class="card"><div class="kicker">Almost time</div><h3>Doors open ${esc(opens)}</h3><p>Your account is ready. Come back on opening day to choose your plan.</p></div>`;
+        : `<div class="card"><div class="kicker">Almost time</div><h3>Creator Academy opens in ${esc(me.opens)}</h3><p>Your account is ready. Come back when it opens to choose your plan.</p></div>`;
 
-      const fz = content?.founders?.zoomUrl;
-      const founders = `<div class="card"><div class="kicker">Free · Live on Zoom</div><h3>The Founders Call · Tue, Nov 10 · 6:00 PM PT</h3>
-        ${me.foundersRsvp
-          ? `<p>You’re on the list ✦ ${fz ? 'Here’s your link:' : 'Your Zoom link will appear here before the call.'}</p>${fz ? `<div class="actions"><a class="btn-primary" href="${esc(fz)}" target="_blank" rel="noopener">Join the Founders Call</a></div>` : ''}`
-          : `<p>A real teaching you can use that night, plus the founding-member offer, shared only on this call.</p><div class="actions"><button class="btn-primary" id="rsvp">Save my spot (free)</button></div>`}
-      </div>`;
-
-      target.innerHTML = `${status}<h2>Join the Academy</h2>${join}<h2>Founders Call</h2>${founders}`;
+      target.innerHTML = `${status}<h2>${me.open ? 'Join the Academy' : 'Creator Academy'}</h2>${join}`;
       if (target === app) app.innerHTML = `<div class="ac-section">${app.innerHTML}</div>`;
       app.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => busy(b, () => startCheckout(b.dataset.plan).catch(fail))));
       app.querySelectorAll('[data-portal]').forEach((b) => (b.onclick = () => busy(b, openPortal)));
-      const r = document.getElementById('rsvp');
-      if (r) r.onclick = () => busy(r, async () => { await api('/api/academy/me', { foundersRsvp: true }); await boot(); });
     }
 
     async function openPortal() {
@@ -121,7 +111,7 @@
         ...(c.academy ? [['call', 'This week'], ['feed', 'Academy prompts & resources'], ['replays', 'Academy replays']] : []),
         ...(c.cc ? [['ccfeed', 'CC prompts & resources']] : []),
         ...(c.libraries || []).map((l) => [`lib-${l.id}`, `${l.short} videos`]),
-        ...(!c.academy ? [['join', 'Join the Academy']] : []),
+        ...(!c.academy ? [['join', me.open ? 'Join the Academy' : 'Creator Academy']] : []),
         ['account', 'Account'],
       ];
       app.innerHTML = `
@@ -132,7 +122,7 @@
         `<h2>${esc(l.name)}</h2><p>Recordings from your round of the program.</p>${replayList(l.replays, 'Recordings from this round will appear here.')}`));
       if (c.cc) renderFeed(me, document.getElementById('tab-ccfeed'), c.ccPosts || [], 'ccfeed', 'Prompts and resources for your Creator Consciousness round will appear here.',
         '<h2>Creator Consciousness prompts &amp; resources</h2>');
-      if (!c.academy) renderJoin(me, c, document.getElementById('tab-join'));
+      if (!c.academy) renderJoin(me, document.getElementById('tab-join'));
       if (c.academy) renderAcademy(me, c);
       renderAccount(me);
       wirePlayers();
@@ -158,8 +148,7 @@
           ${c.call.next ? `<p class="meta">Next call: ${esc(fmtDateTime(c.call.next))}</p>` : ''}
           <div class="actions">${c.call.zoomUrl ? `<a class="btn-primary" href="${esc(c.call.zoomUrl)}" target="_blank" rel="noopener">Join on Zoom</a>` : '<span class="muted">The Zoom link will appear here before the call.</span>'}</div></div>
         ${latestPrompt ? `<div class="card"><div class="kicker">This week’s prompt</div><h3>${esc(latestPrompt.title)}</h3><div class="post-body">${rich(latestPrompt.body)}</div>
-          <div class="actions"><a class="btn-outline" href="#feed" data-tab="feed">Share yours</a></div></div>` : ''}
-        ${c.founders.zoomUrl ? `<div class="card"><div class="kicker">Founders Call · Tue, Nov 10 · 6:00 PM PT</div><div class="actions"><a class="btn-outline" href="${esc(c.founders.zoomUrl)}" target="_blank" rel="noopener">Join the Founders Call</a></div></div>` : ''}`;
+          <div class="actions"><a class="btn-outline" href="#feed" data-tab="feed">Share yours</a></div></div>` : ''}`;
 
       // Feed
       renderFeed(me, document.getElementById('tab-feed'), c.posts, 'feed', 'The first prompt drops soon.');
@@ -242,15 +231,10 @@
           params.delete('next');
           if (me.open) { notice(msg, 'Taking you to checkout…', 'info'); return startCheckout(next.replace('checkout-', '')).catch(fail); }
         }
-        if (next === 'founders' && !me.foundersRsvp) {
-          params.delete('next');
-          await api('/api/academy/me', { foundersRsvp: true });
-          return boot();
-        }
 
         const content = await api('/api/academy/content');
         if (content.academy || content.cc) renderMember(me, content);
-        else renderJoin(me, content);
+        else renderJoin(me);
       } catch (e) {
         app.innerHTML = '';
         fail(e);

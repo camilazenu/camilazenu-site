@@ -6,12 +6,15 @@ import { getUser, admin, type User } from "@netlify/identity"
 import Stripe from "stripe"
 import type { Context } from "@netlify/functions"
 
-/** Doors open Wed Nov 4, 2026, 12:00 AM PT. Previews are always open for testing. */
-export const OPENS_AT = Date.parse("2026-11-04T08:00:00Z")
+/** When people can buy Creator Academy. null = no date set yet, so nobody can be charged.
+ *  To open: set the date, e.g. Date.parse("2027-02-01T08:00:00Z") for midnight Pacific, and put the
+ *  Join buttons back on creator-academy.html. Previews are always open for testing. */
+export const OPENS_AT: number | null = null
+export const OPENS_LABEL = "February 2027"
 
 export const isProduction = (context: Context) => context.deploy?.context === "production"
 
-export const academyOpen = (context: Context) => !isProduction(context) || Date.now() >= OPENS_AT
+export const academyOpen = (context: Context) => !isProduction(context) || (OPENS_AT !== null && Date.now() >= OPENS_AT)
 
 /** Production and previews use separate stores so tests never touch real member data. */
 export const store = (context: Context) =>

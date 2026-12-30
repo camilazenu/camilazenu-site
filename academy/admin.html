@@ -176,7 +176,6 @@
             <label>Next call <input type="datetime-local" name="nextCall" value="${esc((s.nextCall || '').slice(0, 16))}" /></label>
             <label>Zoom link for members <input type="url" name="zoomUrl" placeholder="https://zoom.us/j/…" value="${esc(s.zoomUrl || '')}" /></label>
           </div>
-          <label>Founders Call Zoom link <small>Shown to everyone who RSVPs (free accounts included)</small><input type="url" name="foundersZoomUrl" placeholder="https://zoom.us/j/…" value="${esc(s.foundersZoomUrl || '')}" /></label>
           <label>Welcome note <small>Optional message at the top of the members page</small><textarea name="welcome">${esc(s.welcome || '')}</textarea></label>
           <button class="btn-primary" type="submit">Save call details</button>
         </form>

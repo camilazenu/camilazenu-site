@@ -1,10 +1,10 @@
 // GET /api/academy/me — who am I, and what can I access?
 import type { Context } from "@netlify/functions"
-import { accessFor, academyOpen, currentUser, getLibraries, getRecord, isAdmin, json, notifyAccess, OPENS_AT, saveRecord, store } from "../lib/academy.mts"
+import { accessFor, academyOpen, currentUser, getLibraries, getRecord, isAdmin, json, notifyAccess, OPENS_LABEL, saveRecord, store } from "../lib/academy.mts"
 
 export default async (req: Request, context: Context) => {
   const user = await currentUser()
-  if (!user) return json({ loggedIn: false, open: academyOpen(context), opensAt: OPENS_AT })
+  if (!user) return json({ loggedIn: false, open: academyOpen(context), opens: OPENS_LABEL })
   const rec = await getRecord(context, user)
   const isNew = !(await store(context).get(`users/${user.id}`, { type: "text" }))
   if (isNew) {
@@ -28,7 +28,7 @@ export default async (req: Request, context: Context) => {
     email: user.email,
     name: user.name,
     open: academyOpen(context),
-    opensAt: OPENS_AT,
+    opens: OPENS_LABEL,
     member: access.member,
     paid: access.paid,
     comp: access.comp ? { until: access.comp.until } : null,

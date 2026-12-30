@@ -49,7 +49,7 @@
         <label>Email <input type="email" name="email" autocomplete="email" required /></label>
         <label>Password <small>At least 8 characters</small><input type="password" name="password" autocomplete="new-password" minlength="8" required /></label>
         <button class="btn-primary" type="submit">Create my account</button>
-        <p class="fine">A free account lets you RSVP to the Founders Call. Membership starts when you choose a plan.</p>
+        <p class="fine">Creating an account is free. Membership starts when you choose a plan.</p>
       </form>
 
       <form id="forgot" class="card ac-form" data-panel="forgot" hidden>
@@ -103,8 +103,7 @@
       else if (cb?.user) { goIn(); }
       else if (await getUser()) { goIn(); }
       else if (params.get('mode') === 'signup') { show('signup'); }
-      if (next === 'founders' && !cb) notice(msg, 'Create a free account (or log in) to save your spot on the Founders Call.', 'info');
-      else if (next === 'studio' && !cb) notice(msg, 'Log in to open the Studio.', 'info');
+      if (next === 'studio' && !cb) notice(msg, 'Log in to open the Studio.', 'info');
       else if (next.startsWith('checkout') && !cb) notice(msg, 'Log in or create an account, then you’ll go straight to checkout.', 'info');
     } catch (e) { notice(msg, friendly(e), 'error'); }
 

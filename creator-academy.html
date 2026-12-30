@@ -33,12 +33,11 @@
     <h1 class="hero-heading">Creator<br><span class="hero-em">Academy</span></h1>
     <p class="hero-sub">Keep creating. Keep showing up. Together, every week.</p>
     <div class="hero-badges">
-      <span>&#10022; Join now · Begins Tuesday, December 1</span>
-      <span>&#10022; Weekly live calls with Camila</span>
+      <span>Opens February 2027</span>
+      <span>Weekly live calls with Camila</span>
     </div>
     <div class="hero-actions">
-      <a href="#join" class="btn-primary">Join Creator Academy</a>
-      <a href="#founders" class="btn-outline">Founders Call · Nov 10</a>
+      <a href="#join" class="btn-primary">See the Plans</a>
     </div>
   </section>
 
@@ -49,40 +48,32 @@
       <li><strong>A weekly creation prompt</strong> that the whole community works through together, Camila included, for real accountability</li>
       <li><strong>The replay library:</strong> every past Academy session, ready when you are</li>
       <li><strong>The community feed:</strong> share what you made, get seen, celebrate wins</li>
-      <li><strong>A classroom</strong> of lessons on voice, story, camera and the nervous system (opening mid-November)</li>
+      <li><strong>A classroom</strong> of lessons on voice, story, camera and the nervous system (coming soon)</li>
       <li><strong>First access and $100 off</strong> every future Creator Consciousness cohort</li>
     </ul>
 
-    <h2 class="section-title reveal" id="join">Join Creator Academy</h2>
+    <h2 class="section-title reveal" id="join">Creator Academy Opens in February</h2>
     <div class="price-row">
       <div class="card feature reveal">
         <span class="badge">Most flexible</span>
         <div class="kicker">Monthly</div>
         <div class="price-big">$88 <span>/ month</span></div>
         <p>Month to month. Cancel anytime from your account.</p>
-        <div class="actions"><a class="btn-primary" href="#" data-checkout="academy-monthly">Join monthly</a></div>
+        <div class="soon">Opens in February</div>
       </div>
       <div class="card reveal reveal-delay-1">
         <div class="kicker">Yearly</div>
         <div class="price-big">$880 <span>/ year</span></div>
         <p>Two months free. One payment, a full year of weekly calls.</p>
-        <div class="actions"><a class="btn-outline" href="#" data-checkout="academy-yearly">Join yearly</a></div>
+        <div class="soon">Opens in February</div>
       </div>
     </div>
     <p class="fine reveal">Cancel anytime in your account. Have a code? You can enter it at checkout.</p>
 
-    <h2 class="section-title reveal" id="founders">The Founders Call</h2>
-    <div class="card reveal">
-      <div class="kicker">Free · Live on Zoom</div>
-      <h3>Tuesday, November 10 · 6:00 PM PT</h3>
-      <p>A real teaching you can use that night, a walkthrough of Creator Academy and the founding-member offer, shared only on this call. 30 founding seats.</p>
-      <div class="actions"><a class="btn-primary" href="#" data-action="free-account">Save my spot (free)</a></div>
-    </div>
-
     <h2 class="section-title reveal">Questions</h2>
     <div class="reveal">
       <p><strong>Can I cancel anytime?</strong> Yes. Join or leave whenever you like, straight from your account.</p>
-      <p style="margin-top:.8rem"><strong>I'm in Creator Consciousness. Do I get access?</strong> Yes. Everyone who has been through Creator Consciousness has Creator Academy free through December 31, 2026. Log in with the email you used for Creator Consciousness.</p>
+      <p style="margin-top:.8rem"><strong>I'm in Creator Consciousness. Do I get access?</strong> Yes. Creator Academy is included while your round is running. Log in with the email you used for Creator Consciousness. When your round ends, you can stay on as a member.</p>
       <p style="margin-top:.8rem"><strong>What if I miss a live call?</strong> Every weekly call is recorded and posted to the library.</p>
       <p style="margin-top:.8rem"><strong>Already a member?</strong> <a href="/academy/login">Log in here</a>.</p>
     </div>
@@ -104,7 +95,6 @@
     document.querySelectorAll('[data-checkout]').forEach((a) => {
       a.href = '/academy/?next=' + encodeURIComponent('checkout-' + a.dataset.checkout.replace('academy-', ''));
     });
-    document.querySelectorAll('[data-action="free-account"]').forEach((a) => { a.href = '/academy/login?mode=signup&next=founders'; });
   </script>
 </body>
 </html>
