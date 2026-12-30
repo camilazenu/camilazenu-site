@@ -131,17 +131,42 @@ export async function removeAlumni(context: Context, email: string) {
   await store(context).delete(alumniKey(email))
 }
 
-const compActive = (comp: Comp | null) =>
-  !!comp && Date.parse(`${comp.until}T23:59:59-08:00`) >= Date.now()
+const endOfDay = (date: string) => Date.parse(`${date}T23:59:59-08:00`)
+const compActive = (comp: Comp | null) => !!comp && endOfDay(comp.until) >= Date.now()
+
+/** Rounds that include Creator Academy while they run (first and last day, Pacific time).
+ *  Everyone in the round's library gets it, however they were added, and it ends by itself.
+ *  Add a line here when a new round opens for enrollment. */
+export const ROUND_ACADEMY: Record<string, { from: string; until: string }> = {
+  cc4: { from: "2027-02-24", until: "2027-03-25" },
+}
+
+export interface RoundAccess { library: string; from: string; until: string }
+
+/** The round giving this person the Academy today, and the next one that will. */
+export function roundAcademy(libraries: string[], now = Date.now()) {
+  const mine: RoundAccess[] = libraries.filter((id) => ROUND_ACADEMY[id]).map((id) => ({ library: id, ...ROUND_ACADEMY[id] }))
+  const started = (r: RoundAccess) => Date.parse(`${r.from}T00:00:00-08:00`) <= now
+  return {
+    current: mine.filter((r) => started(r) && endOfDay(r.until) >= now).sort((a, b) => b.until.localeCompare(a.until))[0] ?? null,
+    upcoming: mine.filter((r) => !started(r)).sort((a, b) => a.from.localeCompare(b.from))[0] ?? null,
+  }
+}
 
 /** Gates:
- *  member    — Creator Academy (paid, or complimentary until a date). Past-due and canceled lose it.
+ *  member    — Creator Academy (paid, included with a round that is running, or complimentary until a date).
+ *              Past-due and canceled lose it.
  *  libraries — the Creator Consciousness rounds this email was part of (CC 1.0, 2.0 …), each its own library. */
 export async function accessFor(context: Context, rec: Pick<MemberRecord, "email" | "status">) {
   const paid = rec.status === "active" || rec.status === "trialing"
   const [comp, alumni] = await Promise.all([getComp(context, rec.email), getAlumni(context, rec.email)])
   const libraries = alumni?.libraries ?? []
-  return { member: paid || compActive(comp), paid, comp: compActive(comp) ? comp : null, libraries, cc: libraries.length > 0 }
+  const round = roundAcademy(libraries)
+  const free = compActive(comp) ? comp : null
+  return {
+    member: paid || !!free || !!round.current, paid, comp: free,
+    round: round.current, upcoming: round.upcoming, libraries, cc: libraries.length > 0,
+  }
 }
 
 /** Which libraries a user may watch. Admins see everything. */
@@ -177,6 +202,12 @@ export const saveLibraries = (context: Context, l: Library[]) => store(context).
 /** Free Creator Academy for past Creator Consciousness participants, through the end of 2026. */
 export const ALUMNI_ACADEMY_UNTIL = "2026-12-31"
 
+/** End date for free Academy given by hand in the Studio: the alumni date while it lasts, then 30 days from today. */
+export const freeAcademyUntil = (now = Date.now()) =>
+  endOfDay(ALUMNI_ACADEMY_UNTIL) >= now
+    ? ALUMNI_ACADEMY_UNTIL
+    : new Date(now + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" })
+
 // ── Leads board sync (Monday, via Zapier) ────────────────────────
 
 /** Tells the Leads board what this email can access now. Production only, so test data never reaches Monday. */
@@ -190,7 +221,7 @@ export async function notifyAccess(context: Context, email: string, event: strin
     const access = await accessFor(context, { email: e, status: rec?.status })
     const libs = await getLibraries(context)
     const academy = access.paid ? "Paid"
-      : access.comp ? "Free trial"
+      : access.comp || access.round ? "Free trial"
       : rec?.status === "past_due" ? "Past due"
       : rec?.status === "canceled" ? "Canceled"
       : rec ? "Account only" : "Invited"
@@ -200,7 +231,7 @@ export async function notifyAccess(context: Context, email: string, event: strin
       body: JSON.stringify({
         email: e, name: name || rec?.name || "", phone: phone ?? "", event, academy,
         plan: access.paid ? rec?.plan ?? "" : "",
-        academyUntil: access.paid ? (rec?.periodEnd ? new Date(rec.periodEnd * 1000).toISOString().slice(0, 10) : "") : access.comp?.until ?? "",
+        academyUntil: access.paid ? (rec?.periodEnd ? new Date(rec.periodEnd * 1000).toISOString().slice(0, 10) : "") : [access.comp?.until, access.round?.until].filter(Boolean).sort().pop() ?? "",
         rounds: libs.filter((l) => access.libraries.includes(l.id)).map((l) => l.short),
         hasAccount: !!rec,
       }),

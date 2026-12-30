@@ -3,7 +3,7 @@ import type { Context } from "@netlify/functions"
 import {
   cloudflare, currentUser, fail, getPosts, getReplays, getSettings, isAdmin, json, newId,
   removeComp, saveReplays, savePosts, saveSettings, setComp, store, accessFor, removeAlumni, type MemberRecord, type Settings,
-  getLibraries, saveLibraries, setLibraryAccess, notifyAccess, getComp, stripe, ENROLLING_LIBRARY, ALUMNI_ACADEMY_UNTIL, type Alumni, type Comp,
+  getLibraries, saveLibraries, setLibraryAccess, notifyAccess, getComp, stripe, ENROLLING_LIBRARY, ALUMNI_ACADEMY_UNTIL, freeAcademyUntil, type Alumni, type Comp,
 } from "../lib/academy.mts"
 import { getBooks } from "../lib/books.mts"
 import { getSales } from "../lib/sales.mts"
@@ -13,11 +13,12 @@ const isEmail = (e: string) => /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(e)
 const emailList = (v: unknown) =>
   [...new Set(String(v ?? "").split(/[\s,;<>]+/).map((e) => e.trim().toLowerCase()).filter(isEmail))]
 
-/** Give free Academy through the alumni date, unless they already have later free access. */
+/** Give free Academy through the Studio's free date, unless they already have later free access. */
 async function alumniComp(context: Context, email: string) {
   const c = await getComp(context, email)
-  if (c && c.until >= ALUMNI_ACADEMY_UNTIL) return
-  await setComp(context, { email, until: ALUMNI_ACADEMY_UNTIL, note: "Creator Consciousness alumni" })
+  const until = freeAcademyUntil()
+  if (c && c.until >= until) return
+  await setComp(context, { email, until, note: "Creator Consciousness alumni" })
 }
 
 export default async (req: Request, context: Context) => {
@@ -44,14 +45,14 @@ export default async (req: Request, context: Context) => {
           return {
             email, name: m?.name ?? "", hasAccount: !!m, status: m?.status ?? "none", plan: m?.plan ?? null,
             periodEnd: m?.periodEnd ?? null, cancelAtPeriodEnd: !!m?.cancelAtPeriodEnd, foundersRsvp: !!m?.foundersRsvp,
-            member: a.member, paid: a.paid, compUntil: a.comp?.until ?? null, libraries: a.libraries,
+            member: a.member, paid: a.paid, compUntil: a.comp?.until ?? null, roundUntil: a.round?.until ?? null, upcoming: a.upcoming, libraries: a.libraries,
             joined: m?.createdAt ?? null,
           }
         }),
       )
       return json({
         settings: await getSettings(context), replays: await getReplays(context), posts: await getPosts(context),
-        roster, libraries: await getLibraries(context), enrolling: ENROLLING_LIBRARY, alumniUntil: ALUMNI_ACADEMY_UNTIL,
+        roster, libraries: await getLibraries(context), enrolling: ENROLLING_LIBRARY, alumniUntil: freeAcademyUntil(), alumniOffer: freeAcademyUntil() === ALUMNI_ACADEMY_UNTIL,
       })
     }
 
@@ -87,7 +88,7 @@ export default async (req: Request, context: Context) => {
       const email = str(b.email, 200).toLowerCase()
       if (!isEmail(email)) return fail("That email doesn't look right.", 400)
       if (b.on) {
-        const until = /^\d{4}-\d{2}-\d{2}$/.test(str(b.until, 10)) ? str(b.until, 10) : ALUMNI_ACADEMY_UNTIL
+        const until = /^\d{4}-\d{2}-\d{2}$/.test(str(b.until, 10)) ? str(b.until, 10) : freeAcademyUntil()
         await setComp(context, { email, until, note: str(b.note, 200) || "Given by Camila" })
       } else await removeComp(context, email)
       await notifyAccess(context, email, "access-changed")

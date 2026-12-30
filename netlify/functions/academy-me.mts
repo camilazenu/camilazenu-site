@@ -23,6 +23,8 @@ export default async (req: Request, context: Context) => {
     }
   }
   const access = await accessFor(context, rec)
+  const libs = await getLibraries(context)
+  const round = (r: typeof access.round) => r && { name: libs.find((l) => l.id === r.library)?.name ?? "Creator Consciousness", from: r.from, until: r.until }
   return json({
     loggedIn: true,
     email: user.email,
@@ -32,12 +34,14 @@ export default async (req: Request, context: Context) => {
     member: access.member,
     paid: access.paid,
     comp: access.comp ? { until: access.comp.until } : null,
+    round: round(access.round), // Academy included with a round that is running now
+    upcoming: round(access.upcoming), // or with one that hasn't started yet
     status: rec.status ?? "none",
     plan: rec.plan ?? null,
     periodEnd: rec.periodEnd ?? null,
     cancelAtPeriodEnd: !!rec.cancelAtPeriodEnd,
     cc: access.cc,
-    libraries: (await getLibraries(context)).filter((l) => access.libraries.includes(l.id)).map((l) => l.name),
+    libraries: libs.filter((l) => access.libraries.includes(l.id)).map((l) => l.name),
     hasBilling: !!rec.customerId,
     foundersRsvp: !!rec.foundersRsvp,
     admin: isAdmin(user),

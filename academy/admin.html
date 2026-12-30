@@ -61,9 +61,12 @@
     const audienceName = (a) => !a || a === 'academy' ? 'Creator Academy' : a === 'cc' ? 'All CC rounds' : (D.libraries.find((l) => l.id === a)?.short || a);
     const academyCell = (r) => {
       if (r.paid) return `<span class="pill on">Paid · ${esc(r.plan || '')}</span>${r.cancelAtPeriodEnd ? '<br><span class="fine">canceling</span>' : ''}`;
+      // Included with a round: it starts and ends with the round, so there is nothing to switch.
+      if (r.roundUntil && !r.compUntil) return `<span class="pill on">Included with their round</span><br><span class="fine">Through ${esc(fmtDate(r.roundUntil, { month: 'short', day: 'numeric', year: 'numeric' }))}</span>`;
       const sw = `<label class="switch"><input type="checkbox" data-academy="${esc(r.email)}" ${r.compUntil ? 'checked' : ''} /><span></span></label>`;
       const note = r.compUntil ? `<span class="fine">Free through ${esc(fmtDate(r.compUntil, { month: 'short', day: 'numeric', year: 'numeric' }))}</span>`
-        : r.status === 'past_due' ? '<span class="pill off">Payment issue</span>' : r.status === 'canceled' ? '<span class="fine">Canceled</span>' : '';
+        : r.status === 'past_due' ? '<span class="pill off">Payment issue</span>' : r.status === 'canceled' ? '<span class="fine">Canceled</span>'
+        : r.upcoming ? `<span class="fine">Included from ${esc(fmtDate(r.upcoming.from, { month: 'short', day: 'numeric', year: 'numeric' }))}</span>` : '';
       return `<div class="ac-cell">${sw}${note}</div>`;
     };
     function drawRows() {
@@ -91,7 +94,7 @@
       })));
       rows.querySelectorAll('[data-academy]').forEach((i) => (i.onchange = () => toggle(i, { action: 'setAcademy', email: i.dataset.academy, on: i.checked, until: D.alumniUntil }, () => {
         const r = D.roster.find((x) => x.email === i.dataset.academy);
-        r.compUntil = i.checked ? D.alumniUntil : null; r.member = r.paid || i.checked; drawRows();
+        r.compUntil = i.checked ? D.alumniUntil : null; r.member = r.paid || i.checked || !!r.roundUntil; drawRows();
       })));
       rows.querySelectorAll('[data-remove]').forEach((b) => (b.onclick = () => confirm(`Take away all access for ${b.dataset.remove}?`) && busy(b, async () => {
         try { await api('/api/academy/admin', { action: 'removePerson', email: b.dataset.remove }); await render(); } catch (e) { fail(e); }
@@ -249,7 +252,7 @@
           <p>Paste the emails from a Creator Consciousness round. Each person gets that round's library. Nobody is emailed.</p>
           <label>Library <select name="library">${d.libraries.map((l, i) => `<option value="${esc(l.id)}" ${i === d.libraries.length - 1 ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
           <label>Emails <small>One per line, or separated by commas</small><textarea name="emails" style="min-height:110px"></textarea></label>
-          <label class="check"><input type="checkbox" name="withAcademy" checked /> Also give them Creator Academy free through ${esc(fmtDate(d.alumniUntil, { month: 'long', day: 'numeric', year: 'numeric' }))}</label>
+          <label class="check"><input type="checkbox" name="withAcademy" ${d.alumniOffer ? 'checked' : ''} /> Also give them Creator Academy free through ${esc(fmtDate(d.alumniUntil, { month: 'long', day: 'numeric', year: 'numeric' }))}</label>
           <button class="btn-primary" type="submit">Give access</button>
         </form>
 
