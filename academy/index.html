@@ -221,7 +221,7 @@
             ${me.libraries?.length ? `<dt>Your libraries</dt><dd>${me.libraries.map(esc).join(', ')}</dd>` : ''}
             ${me.paid && me.periodEnd ? `<dt>${me.cancelAtPeriodEnd ? 'Access until' : 'Renews'}</dt><dd>${esc(fmtDate(me.periodEnd))}</dd>` : ''}
             ${me.comp ? `<dt>Included access</dt><dd>Through ${esc(fmtDate(me.comp.until))}</dd>` : ''}
-            ${me.round ? `<dt>With ${esc(me.round.name)}</dt><dd>Through ${esc(fmtDate(me.round.until))}</dd>` : ''}
+            ${me.round ? `<dt>Round access</dt><dd>Through ${esc(fmtDate(me.round.until))}</dd>` : ''}
             <dt>Email</dt><dd>${esc(me.email)}</dd>
           </dl>
           <div class="actions">${me.hasBilling ? '<button class="btn-outline" data-portal>Manage billing, plan or cancel</button>' : ''}</div>
