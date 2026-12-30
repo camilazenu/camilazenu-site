@@ -1,13 +1,13 @@
 // POST /api/academy/checkout {plan: "monthly"|"yearly"} — start Stripe Checkout for Creator Academy.
 import type { Context } from "@netlify/functions"
-import { accessFor, academyOpen, currentUser, fail, getRecord, json, saveRecord, stripe } from "../lib/academy.mts"
+import { accessFor, academyOpen, currentUser, fail, getRecord, json, OPENS_LABEL, saveRecord, stripe } from "../lib/academy.mts"
 
 const LOOKUP = { monthly: "academy_monthly", yearly: "academy_yearly" } as const
 
 const handler = async (req: Request, context: Context) => {
   const user = await currentUser()
   if (!user) return fail("Please log in first.", 401)
-  if (!academyOpen(context)) return fail("Doors open Wednesday, November 4.", 403)
+  if (!academyOpen(context)) return fail(`Creator Academy opens in ${OPENS_LABEL}.`, 403)
 
   const { plan } = await req.json().catch(() => ({}))
   if (plan !== "monthly" && plan !== "yearly") return fail("Choose monthly or yearly.", 400)
